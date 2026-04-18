@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car Rental Debit Hold Calculator</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #20232e;
+    --border: #2e3245;
+    --accent: #4f8ef7;
+    --accent2: #7c5ef7;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #1a1d27 0%, #1e1b35 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 28px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #4f8ef7, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ─── PRIORITY BANNER ─── */
+  .priority-banner {
+    background: linear-gradient(135deg, #1c1917 0%, #1e1b0f 100%);
+    border: 1px solid #78350f;
+    border-left: 4px solid var(--yellow);
+    border-radius: var(--radius);
+    margin: 20px 24px;
+    padding: 20px;
+  }
+
+  .priority-banner .banner-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .banner-icon {
+    width: 36px; height: 36px;
+    background: var(--yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .priority-banner h2 {
+    font-size: 1.05rem;
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  .priority-banner .sub { color: var(--muted); font-size: 0.8rem; }
+
+  .situation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 540px) {
+    .situation-grid { grid-template-columns: 1fr; }
+  }
+
+  .sit-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .sit-card .label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .sit-card .value {
+    font-size: 0.92rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .rec-box {
+    background: #052e16;
+    border: 1px solid #166534;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 4px;
+  }
+
+  .rec-box h3 {
+    font-size: 0.88rem;
+    color: #86efac;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .rec-box ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .rec-box ul li {
+    font-size: 0.85rem;
+    color: #d1fae5;
+    padding: 3px 0;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  .rec-box ul li::before { content: "→"; color: var(--green); flex-shrink: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-green { background: #052e16; color: var(--green); border: 1px solid #166534; }
+  .badge-yellow { background: #451a03; color: #fbbf24; border: 1px solid #78350f; }
+  .badge-red { background: #450a0a; color: #f87171; border: 1px solid #991b1b; }
+  .badge-blue { background: #0c1a3a; color: #93c5fd; border: 1px solid #1d4ed8; }
+  .badge-gray { background: #1e293b; color: var(--muted); border: 1px solid var(--border); }
+
+  /* ─── CALCULATOR ─── */
+  .calc-section {
+    padding: 0 24px 24px;
+  }
+
+  .section-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 24px 0 12px;
+  }
+
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .inputs-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 380px) {
+    .inputs-grid { grid-template-columns: 1fr; }
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .input-group input, .input-group select {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 40px;
+  }
+
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .input-group select option { background: var(--card); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.85rem;
+  }
+
+  .toggle-row input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+
+  /* ─── RESULTS ─── */
+  .company-cards {
+    display: grid;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .company-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .company-card.best-option {
+    border-color: var(--green);
+    box-shadow: 0 0 0 1px rgba(34,197,94,0.2);
+  }
+
+  .company-card.blocked {
+    opacity: 0.55;
+  }
+
+  .cc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    cursor: pointer;
+    gap: 10px;
+  }
+
+  .cc-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .company-logo {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-avis    { background: #1a0000; color: #ef4444; border: 1px solid #7f1d1d; }
+  .logo-budget  { background: #0a1a00; color: #84cc16; border: 1px solid #3f6212; }
+  .logo-dollar  { background: #001a1a; color: #22d3ee; border: 1px solid #164e63; }
+  .logo-enterprise { background: #001a00; color: #4ade80; border: 1px solid #14532d; }
+  .logo-thrifty { background: #1a0d00; color: #fb923c; border: 1px solid #7c2d12; }
+  .logo-turo    { background: #0a0a1a; color: #818cf8; border: 1px solid #312e81; }
+
+  .cc-name { font-size: 1rem; font-weight: 700; }
+  .cc-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .cc-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .hold-amount {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .hold-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .cc-body {
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 0.82rem;
+    padding: 4px 0;
+    gap: 8px;
+  }
+
+  .detail-row .dk { color: var(--muted); flex-shrink: 0; }
+  .detail-row .dv { color: var(--text); text-align: right; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 8px 0;
+  }
+
+  .hours-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 16px;
+    font-size: 0.8rem;
+    margin-top: 4px;
+  }
+
+  .hours-grid .day { color: var(--muted); }
+  .hours-grid .hrs { color: var(--text); }
+
+  .discount-row {
+    background: rgba(34,197,94,0.07);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #86efac;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+
+  .discount-row .icon { flex-shrink: 0; }
+
+  .warning-row {
+    background: rgba(239,68,68,0.07);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #fca5a5;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+
+  .info-row {
+    background: rgba(79,142,247,0.07);
+    border: 1px solid rgba(79,142,247,0.2);
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #93c5fd;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+
+  .best-label {
+    background: var(--green);
+    color: #052e16;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .summary-bar {
+    background: linear-gradient(135deg, #0c1a3a, #12192d);
+    border: 1px solid #1d4ed8;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .summary-stat { text-align: center; }
+  .summary-stat .sval { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+  .summary-stat .slbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  .source-note {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: var(--card);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    line-height: 1.6;
+  }
+
+  .source-note a { color: var(--accent); text-decoration: none; }
+  .source-note a:hover { text-decoration: underline; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.5rem; }
+    .calc-section { padding: 0 16px 24px; }
+    .priority-banner { margin: 16px; }
+    .hold-amount { font-size: 1.15rem; }
+  }
+
+  .chevron { 
+    transition: transform 0.2s; 
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .cc-body.hidden { display: none; }
+
+  .open-now { 
+    display: inline-block;
+    width: 7px; height: 7px; 
+    border-radius: 50%; 
+    background: var(--green); 
+    margin-right: 5px; 
+    vertical-align: middle;
+    box-shadow: 0 0 4px rgba(34,197,94,0.6);
+  }
+
+  .closed-now { 
+    display: inline-block;
+    width: 7px; height: 7px; 
+    border-radius: 50%; 
+    background: var(--red); 
+    margin-right: 5px; 
+    vertical-align: middle;
+  }
+
+  .sort-bar {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0 4px;
+    flex-wrap: wrap;
+  }
+
+  .sort-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .sort-btn:hover, .sort-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>🚗 Car Rental Debit Hold Calculator</h1>
+  <p>Real hold amounts · Teacher discounts · Brandon FL locations · Updated April 2026</p>
+</div>
+
+<!-- PRIORITY SECTION FOR MADISON -->
+<div class="priority-banner" id="madison-section">
+  <div class="banner-header">
+    <div class="banner-icon">⚠️</div>
+    <div>
+      <div class="priority-banner h2" style="color:#fde68a;font-weight:700;font-size:1.05rem;">Single Renter · Debit Card Only · Brandon FL · Age 25</div>
+      <div class="sub">Guidance for school teachers without a credit card</div>
+    </div>
+  </div>
+
+  <div class="situation-grid">
+    <div class="sit-card">
+      <div class="label">Age Requirement</div>
+      <div class="value">Age 25 ✓ — Most companies require 25+ for debit cards. <strong>You qualify.</strong></div>
+    </div>
+    <div class="sit-card">
+      <div class="label">Biggest Risk</div>
+      <div class="value">$500–$800+ frozen in your bank account for 5–10 days after return</div>
+    </div>
+    <div class="sit-card">
+      <div class="label">Best Option for Debit</div>
+      <div class="value"><strong>Turo</strong> — Only $1 auth at booking, no large upfront hold, debit fully accepted</div>
+    </div>
+    <div class="sit-card">
+      <div class="label">Teacher Discount</div>
+      <div class="value">Florida DOE: Budget BCD# <strong>Z408906</strong> — up to 25% off. NEA members: Enterprise & Dollar</div>
+    </div>
+  </div>
+
+  <div class="rec-box">
+    <h3>✅ Step-by-Step Action Plan (Debit Card, No Credit Card)</h3>
+    <ul>
+      <li>Option 1 — Turo (Lowest hold risk): Download the Turo app, filter for compact/economy cars near Brandon FL. Book with your Bank of America Visa debit card. Only $1 held at booking. Full cost charged ~40hrs before trip starts — NOT a freeze of hundreds. Check individual host listing for exact deposit ($0–$200). Submit your driver's license 24hrs before pickup via the app.</li>
+      <li>Option 2 — Enterprise Brandon (110 S US Hwy 301 · 813-622-7889): Call ahead and confirm debit card acceptance for your FL address. You may need 2 forms of ID, a recent pay stub, and proof of insurance. Hold = full rental + $200–$300 deposit. Young renter fee waived since you are 25.</li>
+      <li>Option 3 — Budget Brandon (594 Brandon Town Center Dr · 813-651-5484): Florida DOE discount code BCD# Z408906 saves up to 25% off. Call first — debit accepted but a credit check will be run. Hold = estimated rental + $200 minimum.</li>
+      <li>Option 4 — Dad's credit card workaround: If dad drives to Brandon and is present at the counter, most agencies will allow the primary cardholder to authorize a rental for a household member when both are physically present. Call ahead to confirm. This avoids the large debit freeze entirely.</li>
+      <li>Ask about insurance replacement rate: At Budget, insurance or service replacement rentals have a minimum hold of only $100. If you have any active auto insurance (even if the car was repossessed), mention this at the counter to qualify for the lower hold tier.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="calc-section">
+  <div class="section-title">Calculate Your Hold</div>
+
+  <div class="inputs-grid">
+    <div class="input-group">
+      <label>Daily Rental Rate ($)</label>
+      <input type="number" id="dailyRate" value="45" min="10" max="500" step="1" oninput="calculate()" />
+    </div>
+    <div class="input-group">
+      <label>Rental Duration (days)</label>
+      <input type="number" id="duration" value="5" min="1" max="30" step="1" oninput="calculate()" />
+    </div>
+    <div class="input-group">
+      <label>Location Type</label>
+      <select id="locationType" onchange="calculate()">
+        <option value="local">Local / Non-Airport</option>
+        <option value="airport">Airport</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Payment Method</label>
+      <select id="paymentMethod" onchange="calculate()">
+        <option value="debit">Debit Card (Bank-Issued)</option>
+        <option value="credit">Credit Card</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Vehicle Class</label>
+      <select id="vehicleClass" onchange="calculate()">
+        <option value="economy">Economy / Compact</option>
+        <option value="midsize">Mid-Size / Full-Size</option>
+        <option value="suv">SUV / Minivan</option>
+        <option value="luxury">Luxury / Premium</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Renter Age</label>
+      <select id="renterAge" onchange="calculate()">
+        <option value="25plus">25 or older</option>
+        <option value="under25">21–24 (under 25)</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+    <label class="toggle-row">
+      <input type="checkbox" id="isTeacher" onchange="calculate()" />
+      I'm a teacher / educator (show discounts)
+    </label>
+    <label class="toggle-row">
+      <input type="checkbox" id="neaMember" onchange="calculate()" />
+      NEA Member
+    </label>
+    <label class="toggle-row">
+      <input type="checkbox" id="floridaDOE" checked onchange="calculate()" />
+      Florida DOE / FEA Member
+    </label>
+  </div>
+
+  <div class="section-title" style="margin-top:24px;">Results by Company</div>
+
+  <div class="sort-bar">
+    <span style="font-size:0.75rem;color:var(--muted);display:flex;align-items:center;">Sort by:</span>
+    <button class="sort-btn active" onclick="sortCards('hold')">Lowest Hold</button>
+    <button class="sort-btn" onclick="sortCards('total')">Total Cost</button>
+    <button class="sort-btn" onclick="sortCards('name')">Name A–Z</button>
+  </div>
+
+  <div class="company-cards" id="companyCards"></div>
+
+  <div class="summary-bar" id="summaryBar"></div>
+
+  <div class="source-note">
+    <strong>Sources verified April 2026:</strong>
+    <a href="https://www.avis.com/en/help/usa-faqs/debit-card-policy" target="_blank">Avis debit card policy</a> ·
+    <a href="https://www.budget.com/en/help/usa-faqs/rent-with-debit-card" target="_blank">Budget debit card FAQ</a> ·
+    <a href="https://www.enterprise.com/en/car-rental-locations/us/fl/tampa-brandon-4209.html" target="_blank">Enterprise Brandon FL</a> ·
+    <a href="https://www.thrifty.com/travelcenter/traveltools/debitcardpolicy.aspx" target="_blank">Thrifty debit policy</a> ·
+    <a href="https://www.dollar.com/travelcenter/traveltools/debitcard.aspx" target="_blank">Dollar debit policy</a> ·
+    <a href="https://www.going.com/guides/how-to-rent-a-car-without-a-credit-card" target="_blank">Comprehensive debit guide (Going, Jan 2026)</a> ·
+    <a href="https://www.fldoe.org/teaching/just-for-teachers-community/discounts.stml" target="_blank">Florida DOE teacher discounts</a> ·
+    <a href="https://blog.autoslash.com/best-car-rental-discounts-for-teachers/" target="_blank">Teacher rental discounts (AutoSlash, Aug 2025)</a>
+    <br/><br/>
+    Holds are estimates. Always call the specific branch before arriving — local franchises may differ. Debit holds can remain frozen 5–10 business days after car return depending on your bank.
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const now = new Date();
+const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon...6=Sat
+const currentHour = now.getHours() + now.getMinutes() / 60;
+
+const COMPANIES = [
+  {
+    id: "turo",
+    name: "Turo",
+    logoClass: "logo-turo",
+    logoText: "TURO",
+    tagline: "Peer-to-peer • Brandon FL area hosts",
+    debitAccepted: true,
+    under25DebitAllowed: true,
+    debitCreditCheck: false,
+    holdType: "debit",
+    creditIncremental: 200, // max
+    debitIncremental: 200,  // max — but often $0 or $200 for standard cars
+    debitHoldNote: "$0–$200 depending on vehicle & risk profile. Just $1 auth at booking.",
+    additionalDocsDebit: false,
+    under25Fee: 0, // no young driver fee if 25
+    under25FeeNote: "Must be 25+ to rent Deluxe/Super-Deluxe. Standard cars: 25+.",
+    blockedUnder25: false,
+    blockedLuxury: false,
+    blockedDebit: false,
+    luxuryBlocked: false,
+    airportRequired: false,
+    turoStyle: true,
+    hours: { Sun:"App-based 24/7", Mon:"App-based 24/7", Tue:"App-based 24/7", Wed:"App-based 24/7", Thu:"App-based 24/7", Fri:"App-based 24/7", Sat:"App-based 24/7" },
+    address: "Various hosts near Brandon, FL",
+    phone: "turo.com app",
+    teacherDiscount: null,
+    teacherNote: "No formal teacher discount. Hosts sometimes negotiate rates.",
+    neaDiscount: null,
+    floridaDOEDiscount: null,
+    creditNotes: "Debit-friendly. Only $1 hold at booking. Full charge 40hrs before trip starts or 1hr before, whichever first.",
+    debitNotes: "Accepts Visa/MC debit. Some hosts may show $0–$200 deposit in listing. Submit ID 24hrs before pickup.",
+    priority: 1
+  },
+  {
+    id: "enterprise",
+    name: "Enterprise",
+    logoClass: "logo-enterprise",
+    logoText: "ENT",
+    tagline: "Brandon: 110 S US Hwy 301 · 813-622-7889",
+    debitAccepted: true,
+    under25DebitAllowed: true,
+    debitCreditCheck: true,
+    holdType: "debit",
+    creditIncremental: 200,
+    debitIncremental: 300,
+    debitHoldNote: "Full rental cost + $200–$300 deposit. Debit accepted but credit check required.",
+    additionalDocsDebit: true,
+    under25Fee: 25,
+    under25FeeNote: "$25/day young renter surcharge for ages 21–24.",
+    blockedUnder25: false,
+    blockedDebit: false,
+    blockedLuxury: false,
+    luxuryBlocked: true,
+    airportRequired: false,
+    turoStyle: false,
+    hours: { Sun:"9:00 AM – 1:00 PM", Mon:"8:00 AM – 6:00 PM", Tue:"8:00 AM – 6:00 PM", Wed:"8:00 AM – 6:00 PM", Thu:"8:00 AM – 6:00 PM", Fri:"8:00 AM – 6:00 PM", Sat:"9:00 AM – 1:00 PM" },
+    address: "110 S US Highway 301, Tampa, FL 33619",
+    phone: "813-622-7889",
+    teacherDiscount: 0,
+    teacherNote: "NEA member rate available via neamb.com (check for current %). Florida teachers: call ahead and ask for CA# if associated with FEA/NEA.",
+    neaDiscount: 0.10,
+    floridaDOEDiscount: null,
+    creditNotes: "Estimated rental + 20% (airport) or flat $200–$300 (local). Released when car returned.",
+    debitNotes: "Debit accepted at this location. Credit check performed. May need 2 IDs, pay stub, utility bill, insurance proof. Call ahead: 813-622-7889.",
+    priority: 2
+  },
+  {
+    id: "budget",
+    name: "Budget",
+    logoClass: "logo-budget",
+    logoText: "BDG",
+    tagline: "Brandon: 594 Brandon Town Center Dr · 813-651-5484",
+    debitAccepted: true,
+    under25DebitAllowed: false,
+    debitCreditCheck: true,
+    holdType: "debit",
+    creditIncremental: 200,
+    debitIncremental: 200,
+    debitHoldNote: "Rental cost + $200 minimum hold. Credit check required for debit cards.",
+    additionalDocsDebit: true,
+    under25Fee: 27,
+    under25FeeNote: "$27/day young renter fee for ages 21–24. Ages under 25 CANNOT use debit — credit card required.",
+    blockedUnder25: false,
+    blockedDebit: false,
+    blockedDebitUnder25: true,
+    blockedLuxury: false,
+    luxuryBlocked: false,
+    airportRequired: false,
+    turoStyle: false,
+    hours: { Sun:"10:00 AM – 4:00 PM", Mon:"8:00 AM – 6:00 PM", Tue:"8:00 AM – 6:00 PM", Wed:"8:00 AM – 6:00 PM", Thu:"8:00 AM – 6:00 PM", Fri:"8:00 AM – 6:00 PM", Sat:"8:00 AM – 5:00 PM" },
+    address: "594 Brandon Town Center Dr, Brandon, FL 33511",
+    phone: "813-651-5484",
+    teacherDiscount: 0.25,
+    teacherNote: "Florida DOE discount: BCD# Z408906 — up to 25% off. Enter at budgets.com or provide at counter.",
+    neaDiscount: null,
+    floridaDOEDiscount: 0.25,
+    creditNotes: "Rental cost + $200 (pay at counter) or $250 (prepaid). Released after return; bank may take up to 2 weeks.",
+    debitNotes: "Age 25+ required for debit. Credit check run at counter. Debit card must be Visa/MC with bank logo. NOT prepaid.",
+    priority: 3
+  },
+  {
+    id: "avis",
+    name: "Avis",
+    logoClass: "logo-avis",
+    logoText: "AVIS",
+    tagline: "Brandon: 594 Brandon Town Center Dr · 813-653-0033",
+    debitAccepted: true,
+    under25DebitAllowed: false,
+    debitCreditCheck: true,
+    holdType: "debit",
+    creditIncremental: 250,
+    debitIncremental: 350,
+    debitHoldNote: "Estimated rental + $250 minimum hold. Some locations higher. Credit check required.",
+    additionalDocsDebit: false,
+    under25Fee: 25,
+    under25FeeNote: "$25/day young renter fee for ages 21–24. Debit NOT allowed under 25 — credit card required.",
+    blockedUnder25: false,
+    blockedDebit: false,
+    blockedDebitUnder25: true,
+    blockedLuxury: false,
+    luxuryBlocked: true,
+    airportRequired: false,
+    turoStyle: false,
+    hours: { Sun:"10:00 AM – 4:00 PM", Mon:"8:00 AM – 6:00 PM", Tue:"8:00 AM – 6:00 PM", Wed:"8:00 AM – 6:00 PM", Thu:"8:00 AM – 6:00 PM", Fri:"8:00 AM – 6:00 PM", Sat:"8:00 AM – 5:00 PM" },
+    address: "594 Brandon Town Center Dr, Brandon, FL 33511",
+    phone: "813-653-0033",
+    teacherDiscount: 0,
+    teacherNote: "Florida DOE savings available via Avis — check avis.com with Florida DOE affiliation or call. Florida teachers may qualify for discounted rate.",
+    neaDiscount: null,
+    floridaDOEDiscount: 0.10,
+    creditNotes: "No deposit on credit card rentals, but $250+ authorization hold placed. Released after return.",
+    debitNotes: "Age 25+ required for debit. Credit check performed at counter. Luxury/premium cars blocked with debit. Debit NOT prepaid/gift cards.",
+    priority: 4
+  },
+  {
+    id: "thrifty",
+    name: "Thrifty",
+    logoClass: "logo-thrifty",
+    logoText: "THR",
+    tagline: "Tampa area · Near Brandon via Tampa Intl",
+    debitAccepted: true,
+    under25DebitAllowed: false,
+    debitCreditCheck: true,
+    holdType: "debit",
+    creditIncremental: 200,
+    debitIncremental: 500,
+    debitHoldNote: "Rental cost + $500 incremental hold for debit cards. Highest hold of any company listed.",
+    additionalDocsDebit: true,
+    under25Fee: 29,
+    under25FeeNote: "$29/day young renter fee. Policy unclear on debit under 25 — call ahead.",
+    blockedUnder25: false,
+    blockedDebit: false,
+    blockedLuxury: false,
+    luxuryBlocked: false,
+    airportRequired: true,
+    turoStyle: false,
+    hours: { Sun:"Airport hours vary", Mon:"Airport hours vary", Tue:"Airport hours vary", Wed:"Airport hours vary", Thu:"Airport hours vary", Fri:"Airport hours vary", Sat:"Airport hours vary" },
+    address: "9017 E Adamo Dr, Tampa, FL 33619 (Tampa Airport area)",
+    phone: "813-630-4092",
+    teacherDiscount: 0,
+    teacherNote: "Florida DOE savings available with Thrifty — contact Thrifty directly with FL DOE affiliation.",
+    neaDiscount: null,
+    floridaDOEDiscount: 0.10,
+    creditNotes: "Rental cost + $200 incremental hold for credit cards. Established Blue Chip members may have hold waived.",
+    debitNotes: "Debit accepted (Visa/MC/Discover logo). $500 incremental hold — the highest of any company here. Credit check required. Airport location means proof of return flight needed. Compact–Full-size only with debit.",
+    priority: 5
+  },
+  {
+    id: "dollar",
+    name: "Dollar",
+    logoClass: "logo-dollar",
+    logoText: "DLR",
+    tagline: "Tampa area · 9017 E Adamo Dr · 813-630-4092",
+    debitAccepted: true,
+    under25DebitAllowed: false,
+    debitCreditCheck: true,
+    holdType: "debit",
+    creditIncremental: 200,
+    debitIncremental: 500,
+    debitHoldNote: "Rental cost + $500 incremental hold for debit cards. Same as Thrifty (sister company).",
+    additionalDocsDebit: true,
+    under25Fee: 29,
+    under25FeeNote: "$29/day young renter fee for ages 21–24.",
+    blockedUnder25: false,
+    blockedDebit: false,
+    blockedLuxury: false,
+    luxuryBlocked: false,
+    airportRequired: true,
+    turoStyle: false,
+    hours: { Sun:"Airport hours vary", Mon:"Airport hours vary", Tue:"Airport hours vary", Wed:"Airport hours vary", Thu:"Airport hours vary", Fri:"Airport hours vary", Sat:"Airport hours vary" },
+    address: "9017 E Adamo Dr, Tampa, FL 33619",
+    phone: "813-630-4092",
+    teacherDiscount: 0.05,
+    teacherNote: "NEA members: 5% off base rate + special Dollar Express Rewards code via neamb.com.",
+    neaDiscount: 0.05,
+    floridaDOEDiscount: null,
+    creditNotes: "Rental cost + $200 incremental hold for credit cards. Book 24hrs in advance for simplified debit process.",
+    debitNotes: "Debit accepted (Visa/MC/Discover). $500 incremental hold. Book 24hrs ahead OR bring 2 IDs + proof of return flight. Airport location. Luxury requires extra docs even 24hrs ahead.",
+    priority: 6
+  }
+];
+
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+// ─── OPEN/CLOSED STATUS ─────────────────────────────────────────────────────
+
+function isOpenNow(company) {
+  if (company.turoStyle) return true;
+  if (company.airportRequired) return null; // unknown
+  const dayName = DAYS[dayOfWeek];
+  const hStr = company.hours[dayName] || "";
+  if (!hStr || hStr.includes("vary") || hStr.includes("App")) return null;
+  const match = hStr.match(/(\d+):(\d+)\s*(AM|PM)\s*[–-]\s*(\d+):(\d+)\s*(AM|PM)/i);
+  if (!match) return null;
+  let openH = parseInt(match[1]); const openM = parseInt(match[2]); const openAP = match[3].toUpperCase();
+  let closeH = parseInt(match[4]); const closeM = parseInt(match[5]); const closeAP = match[6].toUpperCase();
+  if (openAP === "PM" && openH !== 12) openH += 12;
+  if (openAP === "AM" && openH === 12) openH = 0;
+  if (closeAP === "PM" && closeH !== 12) closeH += 12;
+  if (closeAP === "AM" && closeH === 12) closeH = 0;
+  const openDecimal = openH + openM / 60;
+  const closeDecimal = closeH + closeM / 60;
+  return currentHour >= openDecimal && currentHour < closeDecimal;
+}
+
+// ─── CALCULATION ─────────────────────────────────────────────────────────────
+
+let currentSort = "hold";
+let calculatedData = [];
+
+function calculate() {
+  const dailyRate = parseFloat(document.getElementById("dailyRate").value) || 45;
+  const duration = parseInt(document.getElementById("duration").value) || 5;
+  const locationType = document.getElementById("locationType").value;
+  const paymentMethod = document.getElementById("paymentMethod").value;
+  const vehicleClass = document.getElementById("vehicleClass").value;
+  const renterAge = document.getElementById("renterAge").value;
+  const isTeacher = document.getElementById("isTeacher").checked;
+  const neaMember = document.getElementById("neaMember").checked;
+  const floridaDOE = document.getElementById("floridaDOE").checked;
+
+  const baseRental = dailyRate * duration;
+
+  calculatedData = COMPANIES.map(co => {
+    let blocked = false;
+    let blockedReason = "";
+
+    // Check debit blocks
+    if (paymentMethod === "debit") {
+      if (co.blockedDebitUnder25 && renterAge === "under25") {
+        blocked = true;
+        blockedReason = "Debit card NOT accepted for renters under 25. Credit card required.";
+      }
+      if (co.blockedDebit) {
+        blocked = true;
+        blockedReason = "This location does not accept debit cards.";
+      }
+    }
+    if (vehicleClass === "luxury" && co.luxuryBlocked && paymentMethod === "debit") {
+      blocked = true;
+      blockedReason = "Luxury/premium vehicles require a credit card. Debit not accepted for this class.";
+    }
+
+    // Young renter fee
+    const youngFee = (renterAge === "under25" && !blocked) ? (co.under25Fee * duration) : 0;
+
+    // Teacher discount
+    let discountPct = 0;
+    let discountCode = "";
+    if (isTeacher) {
+      if (floridaDOE && co.floridaDOEDiscount) { discountPct = co.floridaDOEDiscount; discountCode = co.id === "budget" ? "BCD# Z408906" : "via FL DOE"; }
+      else if (neaMember && co.neaDiscount) { discountPct = co.neaDiscount; discountCode = "NEA member rate"; }
+      else if (co.teacherDiscount > 0) { discountPct = co.teacherDiscount; }
+    }
+
+    const discountAmount = baseRental * discountPct;
+    const discountedRental = baseRental - discountAmount;
+
+    // Incremental hold
+    let incremental;
+    if (paymentMethod === "debit") {
+      if (co.turoStyle) {
+        incremental = 0; // Turo: $0–$200 but typically $0 for standard
+      } else {
+        incremental = co.debitIncremental;
+      }
+    } else {
+      incremental = co.creditIncremental;
+      // Airport premium for credit
+      if (locationType === "airport" && !co.turoStyle) {
+        incremental = Math.max(incremental, discountedRental * 0.20);
+      }
+    }
+
+    // Total hold = full rental charge + incremental deposit
+    let totalHold;
+    if (co.turoStyle) {
+      // Turo: just the rental cost charged + possible $0–$200 deposit
+      totalHold = discountedRental + (paymentMethod === "debit" ? 0 : incremental);
+    } else {
+      totalHold = discountedRental + incremental;
+    }
+
+    totalHold += youngFee;
+
+    const openStatus = isOpenNow(co);
+
+    return {
+      ...co,
+      baseRental,
+      discountedRental,
+      discountAmount,
+      discountPct,
+      discountCode,
+      incremental,
+      youngFee,
+      totalHold,
+      blocked,
+      blockedReason,
+      openStatus,
+      paymentMethod,
+      renterAge,
+      isTeacher,
+      duration,
+      vehicleClass
+    };
+  });
+
+  sortAndRender(currentSort);
+  renderSummary();
+}
+
+function sortCards(by) {
+  currentSort = by;
+  document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  sortAndRender(by);
+}
+
+function sortAndRender(by) {
+  let sorted = [...calculatedData];
+  if (by === "hold") {
+    sorted.sort((a, b) => {
+      if (a.blocked && !b.blocked) return 1;
+      if (!a.blocked && b.blocked) return -1;
+      return a.totalHold - b.totalHold;
+    });
+  } else if (by === "total") {
+    sorted.sort((a, b) => {
+      if (a.blocked && !b.blocked) return 1;
+      if (!a.blocked && b.blocked) return -1;
+      return a.discountedRental - b.discountedRental;
+    });
+  } else {
+    sorted.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  renderCards(sorted);
+}
+
+function renderCards(data) {
+  const container = document.getElementById("companyCards");
+  const bestIdx = data.findIndex(d => !d.blocked);
+
+  container.innerHTML = data.map((d, i) => {
+    const isBest = i === bestIdx && currentSort !== "name";
+    const openStatus = d.openStatus;
+    let openDot = "";
+    if (openStatus === true) openDot = `<span class="open-now"></span>Open now`;
+    else if (openStatus === false) openDot = `<span class="closed-now"></span>Closed now`;
+    else openDot = "Hours vary";
+
+    const holdDisplay = d.blocked ? "Blocked" : `$${Math.round(d.totalHold).toLocaleString()}`;
+
+    return `
+<div class="company-card ${isBest ? "best-option" : ""} ${d.blocked ? "blocked" : ""}" id="card-${d.id}">
+  <div class="cc-header" onclick="toggleCard('${d.id}')">
+    <div class="cc-left">
+      <div class="company-logo ${d.logoClass}">${d.logoText}</div>
+      <div>
+        <div class="cc-name">${d.name} ${isBest ? '<span class="best-label">Best Option</span>' : ""}</div>
+        <div class="cc-meta">${d.tagline}</div>
+      </div>
+    </div>
+    <div class="cc-right">
+      <div class="hold-amount ${d.blocked ? "" : (d.totalHold > 600 ? "text-red" : "")}" style="${d.blocked ? "color:var(--red);font-size:1rem;" : ""}">${holdDisplay}</div>
+      <div class="hold-label">${d.blocked ? "not available" : "est. total hold"}</div>
+    </div>
+    <div class="chevron" id="chev-${d.id}">▼</div>
+  </div>
+  <div class="cc-body hidden" id="body-${d.id}">
+    ${d.blocked ? `<div class="warning-row"><span>🚫</span><span>${d.blockedReason}</span></div>` : ""}
+    
+    ${!d.blocked ? `
+    <div class="detail-row">
+      <span class="dk">Base rental (${d.duration}d × $${(d.baseRental/d.duration).toFixed(0)}/d)</span>
+      <span class="dv">$${Math.round(d.baseRental).toLocaleString()}</span>
+    </div>
+    ${d.discountAmount > 0 ? `<div class="detail-row"><span class="dk">Teacher discount (${Math.round(d.discountPct*100)}% — ${d.discountCode})</span><span class="dv" style="color:var(--green)">–$${Math.round(d.discountAmount).toLocaleString()}</span></div>` : ""}
+    ${d.youngFee > 0 ? `<div class="detail-row"><span class="dk">Young renter surcharge (under 25)</span><span class="dv" style="color:var(--orange)">+$${Math.round(d.youngFee).toLocaleString()}</span></div>` : ""}
+    <div class="detail-row">
+      <span class="dk">Rental total charged</span>
+      <span class="dv" style="font-weight:600;">$${Math.round(d.discountedRental + d.youngFee).toLocaleString()}</span>
+    </div>
+    <hr class="divider"/>
+    <div class="detail-row">
+      <span class="dk">Security/incidental hold</span>
+      <span class="dv" style="color:var(--yellow);">+$${d.turoStyle ? "0–200" : Math.round(d.incremental).toLocaleString()}</span>
+    </div>
+    <div class="detail-row" style="font-weight:700; padding-top:4px;">
+      <span class="dk" style="color:var(--text);">Total funds frozen in bank</span>
+      <span class="dv" style="color:var(--accent); font-size:1.05rem;">$${d.turoStyle ? Math.round(d.discountedRental) + "–" + (Math.round(d.discountedRental)+200) : Math.round(d.totalHold).toLocaleString()}</span>
+    </div>
+    <hr class="divider"/>` : ""}
+
+    ${d.paymentMethod === "debit" && !d.blocked ? `
+    <div class="detail-row">
+      <span class="dk">Credit check required?</span>
+      <span class="dv">${d.debitCreditCheck ? '<span class="badge badge-yellow">Yes</span>' : '<span class="badge badge-green">No</span>'}</span>
+    </div>
+    <div class="detail-row">
+      <span class="dk">Extra docs needed?</span>
+      <span class="dv">${d.additionalDocsDebit ? '<span class="badge badge-yellow">May be required</span>' : '<span class="badge badge-green">No</span>'}</span>
+    </div>` : ""}
+
+    ${!d.blocked ? `<div class="${d.paymentMethod === "debit" ? "info-row" : "info-row"}"><span>ℹ️</span><span>${d.paymentMethod === "debit" ? d.debitNotes : d.creditNotes}</span></div>` : ""}
+
+    ${d.isTeacher && d.teacherNote ? `<div class="discount-row"><span class="icon">🎓</span><span><strong>Teacher discount:</strong> ${d.teacherNote}</span></div>` : ""}
+
+    <hr class="divider"/>
+    <div style="margin-bottom:6px; font-size:0.78rem; color:var(--muted); font-weight:600;">BRANDON FL LOCATION</div>
+    <div class="detail-row">
+      <span class="dk">Address</span>
+      <span class="dv" style="font-size:0.8rem;">${d.address}</span>
+    </div>
+    <div class="detail-row">
+      <span class="dk">Phone</span>
+      <span class="dv">${d.phone !== "turo.com app" ? `<a href="tel:${d.phone.replace(/\D/g,'')}" style="color:var(--accent);">${d.phone}</a>` : "turo.com app"}</span>
+    </div>
+    <div class="detail-row" style="align-items:flex-start;">
+      <span class="dk">Status</span>
+      <span class="dv">${openDot}</span>
+    </div>
+    <div style="margin-top:8px;">
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Hours of Operation</div>
+      <div class="hours-grid">
+        ${Object.entries(d.hours).map(([day,hrs]) => `<span class="day">${day}</span><span class="hrs">${hrs}</span>`).join("")}
+      </div>
+    </div>
+  </div>
+</div>`;
+  }).join("");
+}
+
+function toggleCard(id) {
+  const body = document.getElementById("body-"+id);
+  const chev = document.getElementById("chev-"+id);
+  body.classList.toggle("hidden");
+  chev.classList.toggle("open");
+}
+
+function renderSummary() {
+  const active = calculatedData.filter(d => !d.blocked);
+  if (!active.length) return;
+  const minHold = Math.min(...active.map(d => d.totalHold));
+  const maxHold = Math.max(...active.map(d => d.totalHold));
+  const bestCo = active.reduce((a, b) => a.totalHold < b.totalHold ? a : b);
+  const duration = parseInt(document.getElementById("duration").value) || 5;
+
+  document.getElementById("summaryBar").innerHTML = `
+    <div class="summary-stat"><div class="sval">$${Math.round(minHold).toLocaleString()}</div><div class="slbl">Lowest total hold</div></div>
+    <div class="summary-stat"><div class="sval">$${Math.round(maxHold).toLocaleString()}</div><div class="slbl">Highest total hold</div></div>
+    <div class="summary-stat"><div class="sval">${bestCo.name}</div><div class="slbl">Best option for your inputs</div></div>
+    <div class="summary-stat"><div class="sval">${duration}d</div><div class="slbl">Rental duration</div></div>
+    <div class="summary-stat" style="font-size:0.78rem;color:var(--muted);max-width:200px;">Holds typically released 3–10 business days after car return. Debit can take up to 2 weeks at some banks.</div>
+  `;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+calculate();
+</script>
+</body>
+</html>
